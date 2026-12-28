@@ -1,0 +1,161 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>RETRACE THIS</title>
+  <link rel="stylesheet" href="popup.css">
+</head>
+<body>
+  <div class="popup-container">
+    <!-- Header -->
+    <header class="popup-header">
+      <div class="brand">
+        <span class="brand-badge">RT</span>
+        <div>
+          <h1 class="brand-title">RETRACE</h1>
+          <p class="brand-tagline">Reconstruct what happened</p>
+        </div>
+      </div>
+      <div class="status-indicator" id="statusPill" title="Connection status">
+        <span class="status-dot"></span>
+        <span class="status-text" id="statusText">Active</span>
+      </div>
+    </header>
+
+    <!-- Main Content State Container -->
+    <main class="popup-body">
+      <!-- Target Tab Card -->
+      <section class="target-card" id="targetCard">
+        <div class="target-meta">
+          <span class="meta-label">CURRENT TAB</span>
+          <span class="meta-protocol" id="targetProtocol">HTTPS</span>
+        </div>
+        <div class="target-title" id="targetTitle">Inspecting page...</div>
+        <div class="target-url font-mono" id="targetUrl">...</div>
+      </section>
+
+      <!-- View: Inspection / Ready -->
+      <section class="view-state" id="viewReady">
+        <div class="disclosure-box">
+          <div class="disclosure-header">
+            <svg class="icon-shield" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2">
+              <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+            </svg>
+            <span>FORENSIC CAPTURE BOUNDARY</span>
+          </div>
+          <p class="disclosure-text">
+            Captures strictly public page metadata (canonical URL, title, description, timestamp). Zero cookies, zero passwords, zero DOM body harvesting.
+          </p>
+        </div>
+
+        <button class="btn btn-primary" id="btnRetraceThis">
+          <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2">
+            <circle cx="12" cy="12" r="10"/>
+            <path d="M12 8v8"/>
+            <path d="M8 12h8"/>
+          </svg>
+          <span>RETRACE THIS</span>
+        </button>
+      </section>
+
+      <!-- View: Preview Before Confirmation -->
+      <section class="view-state hidden" id="viewPreview">
+        <div class="preview-header">
+          <span class="preview-badge">PREVIEW METADATA</span>
+          <span class="epistemic-badge">OBSERVED</span>
+        </div>
+
+        <div class="preview-fields">
+          <div class="preview-row">
+            <span class="row-label">Title</span>
+            <span class="row-value" id="prevTitle">-</span>
+          </div>
+          <div class="preview-row">
+            <span class="row-label">URL</span>
+            <span class="row-value font-mono" id="prevUrl">-</span>
+          </div>
+          <div class="preview-row" id="rowDesc">
+            <span class="row-label">Description</span>
+            <span class="row-value" id="prevDesc">-</span>
+          </div>
+          <div class="preview-row">
+            <span class="row-label">Captured At</span>
+            <span class="row-value font-mono" id="prevTime">-</span>
+          </div>
+          <div class="preview-row">
+            <span class="row-label">Provenance</span>
+            <span class="row-value text-muted" id="prevProvenance">Extension v1.0.0 (User Triggered)</span>
+          </div>
+        </div>
+
+        <div class="action-buttons">
+          <button class="btn btn-secondary" id="btnCancelPreview">Cancel</button>
+          <button class="btn btn-primary" id="btnConfirmSend">Confirm & Review in RETRACE</button>
+        </div>
+      </section>
+
+      <!-- View: Success Receipt -->
+      <section class="view-state hidden" id="viewSuccess">
+        <div class="success-banner">
+          <svg viewBox="0 0 24 24" width="28" height="28" fill="none" stroke="#10b981" stroke-width="2">
+            <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/>
+            <polyline points="22 4 12 14.01 9 11.01"/>
+          </svg>
+          <div>
+            <h3 class="success-title">Observation Captured</h3>
+            <p class="success-sub">Sealed with SHA-256 integrity fingerprint.</p>
+          </div>
+        </div>
+
+        <div class="receipt-box font-mono">
+          <div class="receipt-row">
+            <span>OBSERVATION ID</span>
+            <span class="receipt-val" id="receiptId">...</span>
+          </div>
+          <div class="receipt-row">
+            <span>SHA-256 DIGEST</span>
+            <span class="receipt-val truncate" id="receiptDigest">...</span>
+          </div>
+        </div>
+
+        <div class="action-buttons">
+          <button class="btn btn-primary" id="btnOpenApp">Open in RETRACE App</button>
+          <button class="btn btn-secondary" id="btnDone">Done</button>
+        </div>
+      </section>
+
+      <!-- View: Unsupported URL / Error -->
+      <section class="view-state hidden" id="viewError">
+        <div class="error-banner">
+          <svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="#f59e0b" stroke-width="2">
+            <polygon points="7.86 2 16.14 2 22 7.86 22 16.14 16.14 22 7.86 22 2 16.14 2 7.86 7.86 2"/>
+            <line x1="12" y1="8" x2="12" y2="12"/>
+            <line x1="12" y1="16" x2="12.01" y2="16"/>
+          </svg>
+          <div>
+            <h3 class="error-title" id="errorTitle">Unsupported Page</h3>
+            <p class="error-sub" id="errorMessage">This page scheme cannot be captured by RETRACE.</p>
+          </div>
+        </div>
+        <button class="btn btn-secondary w-full" id="btnDismissError">Dismiss</button>
+      </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="popup-footer">
+      <a href="http://localhost:3000/app" target="_blank" class="footer-link" id="linkRetraceHome">
+        <span>Launch Local Platform</span>
+        <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2">
+          <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/>
+          <polyline points="15 3 21 3 21 9"/>
+          <line x1="10" y1="14" x2="21" y2="3"/>
+        </svg>
+      </a>
+      <span class="version-tag">v1.0.0</span>
+    </footer>
+  </div>
+
+  <script src="popup.js"></script>
+</body>
+</html>

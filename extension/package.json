@@ -1,0 +1,9 @@
+{
+  "name": "retrace-extension",
+  "version": "1.0.0",
+  "description": "RETRACE Browser Extension — Forensic Page Observation & Metadata Capture",
+  "private": true,
+  "scripts": {
+    "build": "npx tsx ../scripts/build-extension.ts"
+  }
+}
